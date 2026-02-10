@@ -25,9 +25,11 @@ const particlesGeometry = new THREE.BufferGeometry()
 const count = 50000
 
 const positions = new Float32Array(count * 3)
+const colors = new Float32Array(count * 3)
 
 for (let i = 0; i < count * 3; i++) {
-    positions[i] = (Math.random() - 0.5) * 10
+    positions[i] = (Math.random() - 0.5) * 6
+    colors[i] = Math.random()
 }
 
 particlesGeometry.setAttribute(
@@ -35,20 +37,25 @@ particlesGeometry.setAttribute(
     new THREE.BufferAttribute(positions, 3)
 )
 
+particlesGeometry.setAttribute(
+    'color',
+    new THREE.BufferAttribute(colors, 3)
+)
+
 const particlesMaterial = new THREE.PointsMaterial({
     size: "0.02",
     sizeAttenuation: true,
-    color: '#00baff',
+    //color: '#00baff',
     alphaMap: particleTexture,
     //alphaTest: 0.001,
     //depthTest: false,
     depthWrite: false,
     transparent: true,
     blending: THREE.AdditiveBlending,
+    vertexColors: true,
 })
 
 const particles = new THREE.Points(particlesGeometry, particlesMaterial)
-
 scene.add(particles)
 
 /**
@@ -103,6 +110,21 @@ const clock = new THREE.Clock()
 const tick = () =>
 {
     const elapsedTime = clock.getElapsedTime()
+
+    /* particles.rotation.x =  Math.cos(elapsedTime) * 0.2
+    particles.rotation.y = Math.tan(elapsedTime) * 0.02
+    particles.rotation.z = Math.sin(elapsedTime) * 0.2 */
+
+    for (let i = 0; i < count; i++) {
+        const i3 = i * 3;
+        const x = particlesGeometry.attributes.position.array[i3];
+        const y = particlesGeometry.attributes.position.array[i3 + 1];
+        const z = particlesGeometry.attributes.position.array[i3 + 2];
+
+        particlesGeometry.attributes.position.array[i3 + 1] = Math.sin(elapsedTime + x)
+    }
+
+    particlesGeometry.attributes.position.needsUpdate = true
 
     // Update controls
     controls.update()
